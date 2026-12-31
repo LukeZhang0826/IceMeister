@@ -9,4 +9,8 @@ uint8_t setupPorts(uint8_t pullups);
 
 uint8_t setupADC();
 
+uint8_t startADC();
+
+uint32_t readADC();
+
 #endif

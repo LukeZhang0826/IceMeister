@@ -17,7 +17,7 @@ void setup() {
   setupTWI();
   
   //PORTB.OUTSET = PIN3_bm; //turn on LED
-  ADC0.COMMAND = ADC_STCONV_bm;
+  startADC();
 }
 
 void loop() {
@@ -29,7 +29,7 @@ void loop() {
 }
 
 ISR(ADC0_RESRDY_vect){
-  adcValue = ADC0.RES;
+  adcValue = readADC();
   status |= ADC_VAL_NEW_bm;
-  ADC0.COMMAND = ADC_STCONV_bm;
+  startADC();
 }

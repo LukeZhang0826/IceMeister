@@ -31,6 +31,14 @@ uint8_t setupPorts(uint8_t pullups){
 }
 
 uint8_t setupADC(){
+  #if MEGATINYCORE_SERIES == 2
+    ADC0.COMMAND |= ADC_MODE_SINGLE_12BIT_gc; //resolution 12bit
+    ADC0.CTRLC |= ADC_REFSEL_VDD_gc;
+    ADC0.CTRLB |= ADC_PRESC_DIV8_gc;
+    ADC0.MUXPOS |= ADC_MUXPOS_AIN1_gc;
+    ADC0.INTCTRL |= ADC_RESRDY_bm;
+    ADC0.CTRLA |= ADC_ENABLE_bm;
+  #else
     ADC0.CTRLA &= ~ADC_RESSEL_bm; //set 10 bit resolution
     ADC0.CTRLC |= ADC_REFSEL_VDDREF_gc; //set reference voltage to VDD
     ADC0.CTRLC = (ADC0.CTRLC & ~ADC_PRESC_gm) | ADC_PRESC_DIV8_gc; //set prescaler to 8
@@ -38,5 +46,23 @@ uint8_t setupADC(){
     ADC0.MUXPOS = ADC_MUXPOS_AIN1_gc; //set input to PA1
     ADC0.INTCTRL |= ADC_RESRDY_bm; //enable interrupt on conversion complete
     ADC0.CTRLA |= ADC_ENABLE_bm; //enable ADC
+  #endif
     return 1;
+}
+
+
+uint8_t startADC(){
+  #if MEGATINYCORE_SERIES ==2
+    ADC0.COMMAND |= ADC_START2_bm;
+  #else
+    ADC0.COMMAND |= ADC_STCONV_bm;
+  #endif
+}
+
+uint32_t readADC(){
+  #if MEGATINYCORE_SERIES ==2
+  return ADC0.RESULT;
+  #else
+  return ADC0.RES;
+  #endif
 }
